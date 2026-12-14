@@ -29,7 +29,7 @@ def main():
     scores["articulation_point"] = scores.index.isin(cuts)
     scores = scores.sort_values("pagerank_score", ascending=False)
     scores.to_csv(BASE / "centrality.csv", index_label="user_id")
-    nx.to_pandas_edgelist(graph).to_csv(BASE / "network_edges.csv", index=False)
+    nx.to_pandas_edgelist(graph)[["source", "target", "distance", "weight"]].to_csv(BASE / "network_edges.csv", index=False)
     print(scores.round(4))
     fig, ax = plt.subplots(figsize=(9, 6))
     nx.draw_networkx(graph, nx.spring_layout(graph, seed=24, weight=None), ax=ax,
