@@ -1,18 +1,25 @@
-# Social network structure / 社交网络结构分析
+# Who keeps the network connected?
 
-Run from this directory with Python 3.10+.
+User 10 has just one neighbour. Remove user 9 and everyone else can still reach each other, but user 10 is on their own.
 
-```bash
+![The same network before and after removing user 9](before_after.png)
+
+I tried this with [each user in turn](removal.csv), starting from the full network every time. Removing 3, 5, 7 or 9 left eight people connected and one isolated. Removing any of the other six left all nine connected.
+
+User 3 ranked first on PageRank and user 9 ranked first on betweenness. Those rankings alone would miss how much users 6 and 8 depend on 5 and 7 respectively.
+
+在这组模拟互动中，用户 6 只与 5 相连，用户 8 只与 7 相连。即使一个人在全网的排名不靠前，也可能是另一个人唯一的联系人。
+
+## How the graph was built
+
+[15 simulated interactions](sample_data.csv) give [10 undirected ties](network_edges.csv). Each row counts once. I added the weights in both directions. The graph records connections but cannot tell us who shared a message first.
+
+[PageRank](centrality.csv) uses tie strength. For betweenness, I used its reciprocal as distance. The removal table also reports unweighted global efficiency, the mean reciprocal hop distance between remaining users. Disconnected pairs contribute zero.
+
+~~~bash
 python -m pip install -r requirements.txt
 python main.py
-```
+python remove_users.py
+~~~
 
-Each row in sample_data.csv represents a simulated interaction. We sum positive weights in both directions for each pair. Degree centrality counts distinct neighbours relative to network size. PageRank uses interaction strength. Betweenness uses reciprocal strength as distance, assuming stronger ties are easier to traverse.
-
-15 条模拟互动合并为 10 条无向边。每行按独立事件计入，重复导入会重复计权。割点移除后会使网络分裂。该模型不能推断真实转发方向或传播效果。
-
-- network_edges.csv — cumulative weights and distances
-- centrality.csv — three centrality measures and articulation points
-- network_result.png — teal nodes are articulation points
-
-![Network](network_result.png)
+The first script rebuilds the graph and [highlights all four cut vertices](network_result.png). The second recreates the comparison above. Line width shows tie strength.
